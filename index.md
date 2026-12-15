@@ -12,5 +12,6 @@
 - [물방울 합치기 개인정보 처리방침](drop-merge/privacy/)
 - [주차비 얼마? 개인정보 처리방침](parking-fee/privacy/)
 - [롤링페이퍼 개인정보 처리방침](rolling-paper/privacy/)
+- [끊었다 개인정보 처리방침](quit-counter/privacy/)
 
 문의: ben.applabs@gmail.com
