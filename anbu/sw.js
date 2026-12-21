@@ -1,5 +1,5 @@
 // 오프라인에서도 마지막으로 본 카드와 화면이 열리게(triple-release 스킬 1장).
-const CACHE = 'anbu-202612210732';
+const CACHE = 'anbu-202612210840';
 const SHELL = ['./', 'index.html', 'app.css', 'icon.svg', 'manifest.webmanifest', 'content/calendar.json',
   'js/main.js', 'js/config.js', 'js/cards.js', 'js/scenes.js', 'js/texts.js', 'js/josa.js', 'js/render.js', 'js/store.js', 'js/metrics.js', 'js/share.js'];
 

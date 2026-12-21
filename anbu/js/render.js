@@ -1,4 +1,4 @@
-// 카드 한 장을 캔버스로 그린다. 화면에 보이는 것과 보내는 PNG가 같다.
+// 카드 한 장을 캔버스로 그린다. 화면에 보이는 것과 보내는 그림(JPEG)이 같다.
 import { sceneSvg, inkOf } from './scenes.js';
 import { callName } from './josa.js';
 
