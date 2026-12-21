@@ -120,6 +120,8 @@ export async function drawCard(canvas, opts) {
   return canvas;
 }
 
+/** 보낼 그림. JPEG 0.9: PNG(108~225KB)의 4분의 1쯤(45~63KB)이라 받는 폰 용량을 덜 쓴다(기획 해외 비교 12/21, 200KB 안). */
+export const SEND_TYPE = 'image/jpeg';
 export function canvasToBlob(canvas) {
-  return new Promise((res) => canvas.toBlob(res, 'image/png'));
+  return new Promise((res) => canvas.toBlob(res, SEND_TYPE, 0.9));
 }

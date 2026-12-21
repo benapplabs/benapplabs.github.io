@@ -30,11 +30,12 @@ export function readLink(search) {
 export async function sendCard({ blob, text, bridge = null, nav = globalThis.navigator, doc = globalThis.document }) {
   if (bridge) {
     // Play 껍데기: 그림을 폰 공유 시트로(WebView는 파일 공유를 못 한다)
-    const png = await blobToBase64(blob);
-    const r = await bridge.call('share', { png, text });
+    const image = await blobToBase64(blob);
+    const r = await bridge.call('share', { image, text });
     return r === 'shared' ? 'shared' : 'cancelled';
   }
-  const file = new File([blob], 'anbu-card.png', { type: 'image/png' });
+  const name = blob.type === 'image/png' ? 'anbu-card.png' : 'anbu-card.jpg';
+  const file = new File([blob], name, { type: blob.type || 'image/jpeg' });
   if (nav?.canShare?.({ files: [file] })) {
     try {
       await nav.share({ files: [file], text });
@@ -46,7 +47,7 @@ export async function sendCard({ blob, text, bridge = null, nav = globalThis.nav
   const url = URL.createObjectURL(blob);
   const a = doc.createElement('a');
   a.href = url;
-  a.download = 'anbu-card.png';
+  a.download = name;
   doc.body.appendChild(a);
   a.click();
   a.remove();
