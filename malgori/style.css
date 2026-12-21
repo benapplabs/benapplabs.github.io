@@ -95,7 +95,7 @@ main.nodock { padding-bottom: calc(32px + env(safe-area-inset-bottom)); }
   padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line);
 }
 .tray, .acts { max-width: 488px; margin: 0 auto; }
-.tray { display: grid; grid-template-columns: repeat(auto-fit, minmax(48px, 1fr)); gap: 8px; margin-bottom: 12px; }
+.tray { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
 .tray button {
   height: 56px; border: 0; border-radius: 16px; background: var(--brand); color: var(--brand-ink);
   font-size: 26px; font-weight: 800; cursor: pointer;
@@ -160,5 +160,6 @@ main.nodock { padding-bottom: calc(32px + env(safe-area-inset-bottom)); }
   .dock { position: static; border-top: 0; padding: 12px 16px calc(16px + env(safe-area-inset-bottom)); }
   main { padding-bottom: 0; }
   .tray, .acts { max-width: none; }
+  .tray { grid-template-columns: repeat(2, 1fr); }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
