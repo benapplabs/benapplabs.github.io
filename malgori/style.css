@@ -48,7 +48,7 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid 
 .brand b { display: block; font-size: 20px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.2; }
 .brand small { display: block; font-size: 13px; color: var(--muted); }
 .logo { width: 40px; height: 40px; border-radius: 12px; background: var(--brand); color: var(--brand-ink); display: grid; place-items: center; font-weight: 800; font-size: 22px; }
-.icon { width: 48px; height: 48px; border: 0; border-radius: 24px; background: transparent; display: grid; place-items: center; cursor: pointer; }
+.icon { flex: none; width: 48px; height: 48px; border: 0; border-radius: 24px; background: transparent; display: grid; place-items: center; cursor: pointer; }
 .icon svg { width: 24px; height: 24px; fill: var(--ink); }
 .icon.small { width: 44px; height: 44px; font-size: 22px; }
 
@@ -69,7 +69,7 @@ main.nodock { padding-bottom: calc(32px + env(safe-area-inset-bottom)); }
 /* 처음 사용 가이드 (BenGuideBanner와 같은 모양: 번호 / 지금 할 일 / 건너뛰기) */
 .guide { display: flex; align-items: center; gap: 8px; background: var(--brand-soft); border-radius: 16px; padding: 8px 8px 8px 16px; margin-bottom: 12px; }
 .guide > div { flex: 1; font-size: 15px; }
-.guide b { color: var(--brand); margin-right: 8px; }
+.guide b { color: var(--brand); margin-right: 8px; white-space: nowrap; }
 
 /* 사슬 */
 .chain { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; justify-content: center; }
@@ -95,14 +95,15 @@ main.nodock { padding-bottom: calc(32px + env(safe-area-inset-bottom)); }
   padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line);
 }
 .tray, .acts { max-width: 488px; margin: 0 auto; }
-.tray { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
+.tray { display: grid; grid-template-columns: repeat(auto-fit, minmax(48px, 1fr)); gap: 8px; margin-bottom: 12px; }
 .tray button {
   height: 56px; border: 0; border-radius: 16px; background: var(--brand); color: var(--brand-ink);
   font-size: 26px; font-weight: 800; cursor: pointer;
 }
 .tray button:disabled { background: var(--soft); color: var(--muted); opacity: .6; cursor: default; }
 .tray button:active:not(:disabled) { transform: scale(.96); }
-.acts { display: flex; gap: 8px; }
+.acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.acts .pill { white-space: nowrap; min-width: max-content; }
 
 /* 결과 */
 .eyebrow { color: var(--brand); font-weight: 700; margin: 0; }
@@ -135,7 +136,7 @@ main.nodock { padding-bottom: calc(32px + env(safe-area-inset-bottom)); }
 .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; font-weight: 600; }
 .row small { display: block; font-size: 13px; color: var(--muted); font-weight: 400; }
 .seg { display: flex; background: var(--soft); border-radius: 999px; padding: 4px; }
-.seg button { border: 0; background: transparent; border-radius: 999px; min-height: 40px; min-width: 56px; padding: 0 12px; font-size: 14px; font-weight: 600; cursor: pointer; }
+.seg button { border: 0; background: transparent; border-radius: 999px; min-height: 48px; min-width: 56px; padding: 0 12px; font-size: 14px; font-weight: 600; cursor: pointer; }
 .seg button[aria-checked="true"] { background: var(--surface); color: var(--brand); }
 .switch { appearance: none; width: 52px; height: 32px; border-radius: 16px; background: var(--wait); position: relative; cursor: pointer; flex: none; margin: 0; }
 .switch::after { content: ""; position: absolute; top: 4px; left: 4px; width: 24px; height: 24px; border-radius: 12px; background: #fff; transition: left .15s; }
@@ -153,5 +154,11 @@ main.nodock { padding-bottom: calc(32px + env(safe-area-inset-bottom)); }
 .toast span { flex: 1; }
 .toast .icon { color: var(--canvas); }
 
-@media (max-height: 640px) { .cell { width: 44px; height: 44px; } .chain { gap: 4px; } .tray button { height: 48px; } }
+@media (max-height: 700px) { .chain { gap: 4px; } .tray button { height: 48px; } }
+/* 글자 200%·아주 작은 화면: 아래 칸을 고정하지 않고 흐름에 둔다(사슬을 덮지 않게) */
+@media (max-width: 300px), (max-height: 520px) {
+  .dock { position: static; border-top: 0; padding: 12px 16px calc(16px + env(safe-area-inset-bottom)); }
+  main { padding-bottom: 0; }
+  .tray, .acts { max-width: none; }
+}
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
