@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<base href="../">
+<title>Glueword #5 (December 26, 2026) — a daily compound chain</title>
+<meta name="description" content="Glueword for December 26, 2026: glue MILL to FALL with five compound-word links. About 3 minutes.">
+<link rel="canonical" href="https://benapplabs.github.io/glueword/5/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Glueword">
+<meta property="og:url" content="https://benapplabs.github.io/glueword/5/">
+<meta property="og:title" content="Glueword #5 (December 26, 2026) — a daily compound chain">
+<meta property="og:description" content="Glueword for December 26, 2026: glue MILL to FALL with five compound-word links. About 3 minutes.">
+<meta property="og:image" content="https://benapplabs.github.io/glueword/og/5.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#F6F6F8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0B0B0E" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="style.css">
+<link rel="modulepreload" href="app.js">
+<link rel="modulepreload" href="game.js">
+<link rel="modulepreload" href="metrics.js">
+<link rel="modulepreload" href="platform.js">
+<link rel="modulepreload" href="config.js">
+<link rel="preload" href="problems.json" as="fetch" crossorigin="anonymous">
+<script>try{const t=localStorage.getItem('glueword.theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch{}</script>
+</head>
+<body>
+<header class="bar">
+  <div class="brand"><span class="logo" aria-hidden="true">G</span><div><b>Glueword</b><small id="today">a daily compound chain</small></div></div>
+  <button class="icon" id="menuBtn" aria-label="Open menu"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button>
+</header>
+
+<main id="main">
+  <section id="loading" class="card center"><p class="muted" data-t="loading">Loading today's chain…</p></section>
+
+  <section id="fail" class="card center" hidden>
+    <h2 data-t="failTitle">Couldn't load today's chain</h2>
+    <p class="muted" data-t="failBody">Check your connection and try again.</p>
+    <button class="pill primary" id="retry">Try again</button>
+  </section>
+
+  <section id="got" class="card got" hidden>
+    <p class="lead" id="gotLead"></p>
+    <p class="muted" id="gotSub"></p>
+    <div class="grid" id="gotGrid" aria-label="Your friend's result grid"></div>
+    <p class="muted small" data-t="gotBody">Fill five blanks so each pair of neighbors glues into one compound word. Only the colors came through — no answers.</p>
+    <button class="pill primary big" id="gotPlay">Play today's chain</button>
+  </section>
+
+  <div id="guide" class="guide" hidden role="status">
+    <div><b id="guideStep"></b><span id="guideText"></span></div>
+    <button class="text" id="guideSkip">Skip</button>
+  </div>
+
+  <section id="play" hidden>
+    <ol class="chain" id="chain" aria-label="Word chain"></ol>
+    <p id="msg" class="msg" aria-live="polite"></p>
+  </section>
+
+  <section id="done" hidden>
+    <div class="card">
+      <p class="eyebrow" id="doneNo"></p>
+      <h1>Chain glued!</h1>
+      <div class="grid" id="doneGrid" aria-label="Your result grid"></div>
+      <p class="stats" id="doneStats"></p>
+      <button class="pill primary big" id="shareBtn">Share</button>
+      <p class="muted small center-text" data-t="shareNote">Only the colors are shared, never the words.</p>
+    </div>
+    <div class="card">
+      <p class="muted small" data-t="madeTitle">Today's compounds</p>
+      <ul class="made" id="doneMade"></ul>
+    </div>
+    <div class="card">
+      <p class="muted small">Next chain in</p>
+      <p class="count" id="countdown">--:--:--</p>
+    </div>
+    <div class="card" id="yday" hidden>
+      <p class="muted small">Yesterday's chain</p>
+      <p class="answer" id="ydayChain"></p>
+    </div>
+  </section>
+</main>
+
+<footer id="dock" class="dock" hidden>
+  <div class="tray" id="tray" aria-label="Word pieces"></div>
+  <div class="acts">
+    <button class="pill soft" id="hintBtn">Hint</button>
+    <button class="pill soft" id="eraseBtn">Erase</button>
+    <button class="pill primary grow" id="checkBtn">Check</button>
+  </div>
+</footer>
+
+<div id="sheet" class="sheet" hidden>
+  <div class="scrim" data-close></div>
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div class="handle"></div>
+    <h2 id="sheetTitle">Glueword</h2>
+    <div class="tiles">
+      <button class="tile" id="mGuide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm0 14.5a1.2 1.2 0 1 1 0-2.4 1.2 1.2 0 0 1 0 2.4Zm1.3-5.1c-.6.4-.8.6-.8 1.3h-1.9c0-1.4.5-2 1.4-2.6.6-.4 1-.7 1-1.3 0-.7-.6-1.1-1.3-1.1-.8 0-1.3.5-1.4 1.3H8.4C8.5 8 10 6.8 12 6.8c2 0 3.4 1.1 3.4 2.8 0 1.3-.8 2.1-2.1 2.8Z"/></svg>How to play</button>
+      <button class="tile" id="mRecord"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V10h3v10H5Zm5.5 0V4h3v16h-3ZM16 20v-7h3v7h-3Z"/></svg>My stats</button>
+      <a class="tile" href="privacy/" id="mPrivacy"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5l-8-3Zm-1 14-4-4 1.4-1.4L11 13.2l4.6-4.6L17 10l-6 6Z"/></svg>Privacy</a>
+    </div>
+    <div class="rows">
+      <div class="row"><span>Theme</span>
+        <div class="seg" role="radiogroup" aria-label="Theme">
+          <button role="radio" data-theme-set="auto">Auto</button><button role="radio" data-theme-set="light">Light</button><button role="radio" data-theme-set="dark">Dark</button>
+        </div>
+      </div>
+      <label class="row"><span>Send anonymous counts<small>Never your answers</small></span><input type="checkbox" id="mMetrics" class="switch"></label>
+    </div>
+    <div id="record" class="record" hidden></div>
+    <button class="pill soft wide" data-close>Close</button>
+  </div>
+</div>
+
+<div id="toast" class="toast" hidden role="status"><span id="toastText"></span><button class="icon small" id="toastX" aria-label="Close">×</button></div>
+
+<noscript><p class="card">Glueword needs JavaScript to play.</p></noscript>
+<script type="module" src="app.js"></script>
+</body>
+</html>
