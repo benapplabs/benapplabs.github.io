@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<base href="../">
+<title>말고리 #43 (2월 15일) — 하루 한 판 한글 퍼즐 · 끝말잇기 사슬</title>
+<meta name="description" content="2월 15일의 말고리: 길가에서 자식까지 끝말잇기로 이어 보세요. 1분이면 돼요.">
+<link rel="canonical" href="https://benapplabs.github.io/malgori/43/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="말고리">
+<meta property="og:url" content="https://benapplabs.github.io/malgori/43/">
+<meta property="og:title" content="말고리 #43 (2월 15일) — 하루 한 판 한글 퍼즐 · 끝말잇기 사슬">
+<meta property="og:description" content="2월 15일의 말고리: 길가에서 자식까지 끝말잇기로 이어 보세요. 1분이면 돼요.">
+<meta property="og:image" content="https://benapplabs.github.io/malgori/og/43.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#F6F6F8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0B0B0E" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="style.css">
+<script>try{const t=localStorage.getItem('malgori.theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch{}</script>
+</head>
+<body>
+<header class="bar">
+  <div class="brand"><span class="logo" aria-hidden="true">말</span><div><b>말고리</b><small id="today">오늘의 사슬</small></div></div>
+  <button class="icon" id="menuBtn" aria-label="메뉴 열기"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button>
+</header>
+
+<main id="main">
+  <section id="loading" class="card center"><p class="muted">오늘 문제를 불러오는 중이에요</p></section>
+
+  <section id="fail" class="card center" hidden>
+    <h2>문제를 불러오지 못했어요</h2>
+    <p class="muted">인터넷이 연결되면 다시 시도해 주세요.</p>
+    <button class="pill primary" id="retry">다시 불러오기</button>
+  </section>
+
+  <section id="got" class="card got" hidden>
+    <p class="lead" id="gotLead"></p>
+    <p class="muted" id="gotSub"></p>
+    <div class="grid" id="gotGrid" aria-label="친구의 결과 격자"></div>
+    <p class="muted small">처음 낱말과 끝 낱말 사이를 끝말잇기로 잇는 하루 한 판 퍼즐이에요. 결과만 왔고 답은 보이지 않아요.</p>
+    <button class="pill primary big" id="gotPlay">오늘 문제 풀기</button>
+  </section>
+
+  <div id="guide" class="guide" hidden role="status">
+    <div><b id="guideStep"></b><span id="guideText"></span></div>
+    <button class="text" id="guideSkip">건너뛰기</button>
+  </div>
+
+  <section id="play" hidden>
+    <ol class="chain" id="chain" aria-label="낱말 사슬"></ol>
+    <p id="msg" class="msg" aria-live="polite"></p>
+  </section>
+
+  <section id="done" hidden>
+    <div class="card">
+      <p class="eyebrow" id="doneNo"></p>
+      <h1>다 이었어요</h1>
+      <p class="answer" id="doneChain"></p>
+      <div class="grid" id="doneGrid" aria-label="내 결과 격자"></div>
+      <p class="stats" id="doneStats"></p>
+      <button class="pill primary big" id="shareBtn">결과 보내기</button>
+      <p class="muted small center-text">결과만 보내요. 답은 안 보여요</p>
+    </div>
+    <div class="card">
+      <p class="muted small">다음 문제까지</p>
+      <p class="count" id="countdown">--:--:--</p>
+    </div>
+    <div class="card" id="yday" hidden>
+      <p class="muted small">어제 문제의 답</p>
+      <p class="answer" id="ydayChain"></p>
+    </div>
+  </section>
+</main>
+
+<footer id="dock" class="dock" hidden>
+  <div class="tray" id="tray" aria-label="글자 조각"></div>
+  <div class="acts">
+    <button class="pill soft" id="hintBtn">힌트</button>
+    <button class="pill soft" id="eraseBtn">지우기</button>
+    <button class="pill primary grow" id="checkBtn">맞춰 보기</button>
+  </div>
+</footer>
+
+<div id="sheet" class="sheet" hidden>
+  <div class="scrim" data-close></div>
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div class="handle"></div>
+    <h2 id="sheetTitle">말고리</h2>
+    <div class="tiles">
+      <button class="tile" id="mGuide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm0 14.5a1.2 1.2 0 1 1 0-2.4 1.2 1.2 0 0 1 0 2.4Zm1.3-5.1c-.6.4-.8.6-.8 1.3h-1.9c0-1.4.5-2 1.4-2.6.6-.4 1-.7 1-1.3 0-.7-.6-1.1-1.3-1.1-.8 0-1.3.5-1.4 1.3H8.4C8.5 8 10 6.8 12 6.8c2 0 3.4 1.1 3.4 2.8 0 1.3-.8 2.1-2.1 2.8Z"/></svg>사용법 다시 보기</button>
+      <button class="tile" id="mRecord"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V10h3v10H5Zm5.5 0V4h3v16h-3ZM16 20v-7h3v7h-3Z"/></svg>내 기록</button>
+      <a class="tile" href="privacy/" id="mPrivacy"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5l-8-3Zm-1 14-4-4 1.4-1.4L11 13.2l4.6-4.6L17 10l-6 6Z"/></svg>개인정보 처리방침</a>
+    </div>
+    <div class="rows">
+      <div class="row"><span>화면</span>
+        <div class="seg" role="radiogroup" aria-label="화면 밝기">
+          <button role="radio" data-theme-set="auto">자동</button><button role="radio" data-theme-set="light">밝게</button><button role="radio" data-theme-set="dark">어둡게</button>
+        </div>
+      </div>
+      <label class="row"><span>사용 횟수 보내기<small>내용은 보내지 않아요</small></span><input type="checkbox" id="mMetrics" class="switch"></label>
+    </div>
+    <div id="record" class="record" hidden></div>
+    <button class="pill soft wide" data-close>닫기</button>
+  </div>
+</div>
+
+<div id="toast" class="toast" hidden role="status"><span id="toastText"></span><button class="icon small" id="toastX" aria-label="닫기">×</button></div>
+
+<noscript><p class="card">말고리는 자바스크립트를 켜야 풀 수 있어요.</p></noscript>
+<script type="module" src="app.js"></script>
+</body>
+</html>

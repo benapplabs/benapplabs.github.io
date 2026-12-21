@@ -1,3 +1,4 @@
 title: Ben App Studio
 description: Ben App Studio 앱 정책 문서
 lang: ko
+include: [".well-known"]

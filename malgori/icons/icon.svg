@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#0B6E8A"/>
+  <rect x="84" y="96" width="232" height="232" rx="52" fill="#FFFFFF"/>
+  <rect x="244" y="232" width="184" height="184" rx="44" fill="#F2B632"/>
+  <text x="200" y="262" text-anchor="middle" font-family="Pretendard, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif" font-weight="800" font-size="168" fill="#0B6E8A">말</text>
+  <text x="336" y="378" text-anchor="middle" font-family="Pretendard, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif" font-weight="800" font-size="128" fill="#111114">고</text>
+</svg>

@@ -1,0 +1,17 @@
+{
+  "name": "말고리 — 하루 한 판 한글 퍼즐",
+  "short_name": "말고리",
+  "description": "처음 낱말과 끝 낱말 사이를 끝말잇기로 잇는 하루 한 판 한글 퍼즐",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F6F6F8",
+  "theme_color": "#0B6E8A",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}
