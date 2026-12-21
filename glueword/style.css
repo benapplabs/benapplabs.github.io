@@ -164,3 +164,14 @@ main.nodock { padding-bottom: calc(32px + env(safe-area-inset-bottom)); }
 
 @media (max-height: 680px) { .word.fix { height: 32px; font-size: 17px; } .guide > div { font-size: 14px; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+/* 글자·화면 200%처럼 화면이 낮으면(CSS 높이 560px 미만) 조각 칸을 아래에 고정하지 않고 사슬 아래로 흐르게.
+   고정하면 조각 칸이 화면을 다 덮어 사슬을 볼 수 없다(12/21 180×390에서 조각 칸 445px). */
+@media (max-height: 560px) {
+  .dock { position: static; border-top: 0; padding-top: 4px; }
+  main, main.nodock { padding-bottom: 8px; }
+  .guide { padding: 4px 4px 4px 12px; }
+}
+.brand b { white-space: nowrap; overflow-wrap: normal; }
+@media (max-height: 560px) { .bar { position: static; } }
+@media (max-width: 260px) { .logo { display: none; } .bar { padding-left: 12px; padding-right: 4px; } }

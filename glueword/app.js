@@ -194,6 +194,11 @@ function renderDone() {
 }
 
 function drawGrid(el, rows) {
+  // 화면 읽기: 격자를 그림 하나로, 줄마다 "Check 1: 1 green, 1 yellow, 3 not checked"처럼 읽는다
+  const word = { g: 'green', y: 'yellow', w: 'not checked' };
+  const say = (r) => Object.entries(word).map(([c, n]) => [[...r].filter((x) => x === c).length, n]).filter(([k]) => k).map(([k, n]) => `${k} ${n}`).join(', ');
+  el.setAttribute('role', 'img');
+  el.setAttribute('aria-label', G.gridRows(rows).map((r, i) => (r === '…' ? 'more checks' : `Check ${i + 1}: ${say(r)}`)).join('. '));
   el.innerHTML = G.gridRows(rows).map((r) => (r === '…' ? '<div class="more">⋮</div>'
     : `<div class="r">${[...r].map((c) => `<i class="${c}"></i>`).join('')}</div>`)).join('');
 }
