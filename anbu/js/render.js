@@ -69,7 +69,7 @@ function loadImage(src) {
 }
 
 /**
- * 카드 그리기. opts: { card, name, mode, polite, text(고친 글), size, foot(웹 주소 표시) }
+ * 카드 그리기. opts: { card, name, mode, polite, text(고친 글), size, foot(아래 작은 글: true면 FOOT_TEXT, 글자면 그 글, 빈 글·false면 없음) }
  * 반환: 그린 캔버스.
  */
 export async function drawCard(canvas, opts) {
@@ -114,7 +114,7 @@ export async function drawCard(canvas, opts) {
     ctx.textAlign = 'right';
     ctx.textBaseline = 'bottom';
     ctx.globalAlpha = 0.85;
-    ctx.fillText(FOOT_TEXT, W - 28, H - 20);
+    ctx.fillText(foot === true ? FOOT_TEXT : foot, W - 28, H - 20);
     ctx.globalAlpha = 1;
   }
   return canvas;

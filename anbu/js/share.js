@@ -9,6 +9,13 @@ export function shareLink(base, cardId, polite) {
   return u.toString();
 }
 
+/** 있는 날짜인지(2027-13-40 같은 것은 버린다). */
+function realDay(d) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return false;
+  const t = new Date(`${d}T00:00:00Z`);
+  return !Number.isNaN(t.getTime()) && t.toISOString().slice(0, 10) === d;
+}
+
 /** 받은 링크 읽기. 모르는 값은 버린다. */
 export function readLink(search) {
   const p = new URLSearchParams(search);
@@ -19,7 +26,7 @@ export function readLink(search) {
     card: /^[a-z]\.[a-z0-9-]+(\.\d{1,2})?$/.test(c) ? c : '',
     polite: p.get('t') === 'p',
     s: /^[a-z0-9-]{1,48}$/.test(s) ? s : '',
-    day: /^\d{4}-\d{2}-\d{2}$/.test(day) ? day : '',
+    day: realDay(day) ? day : '',
   };
 }
 

@@ -30,7 +30,7 @@ export function cleanProps(props = {}) {
   return out;
 }
 
-export function createMetrics({ store, key = '', host = 'https://eu.i.posthog.com', platform = 'web', version = '1.0.0', fetchFn = globalThis.fetch }) {
+export function createMetrics({ store, key = '', host = 'https://eu.i.posthog.com', platform = 'web', version = '1.0.0', fetchFn = globalThis.fetch, sink = null }) {
   const st = store.get();
   if (!st.installId) store.set({ installId: randomId(16) });
   const queueKey = 'anbu.q';
@@ -52,6 +52,8 @@ export function createMetrics({ store, key = '', host = 'https://eu.i.posthog.co
 
   function track(event, props) {
     if (!EVENTS.includes(event) || !store.get().metrics) return;
+    // 토스판: 토스 Analytics로만(외부 통계로 보내지 않음). 이름과 값은 같다.
+    if (sink) { try { sink(event, { ...cleanProps(props), app_version: version, platform }); } catch { /* 무시 */ } return; }
     const q = readQ();
     q.push({
       event,

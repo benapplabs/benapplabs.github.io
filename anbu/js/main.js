@@ -6,17 +6,18 @@ import { callName, withName, defaultPolite } from './josa.js';
 import { drawCard, canvasToBlob } from './render.js';
 import { createStore, MAX_PEOPLE } from './store.js';
 import { createMetrics, srcFromS, isReturnD7 } from './metrics.js';
-import { shareLink, readLink, sendCard, nativeBridge } from './share.js';
+import { readLink } from './share.js';
+import { platform } from './platform.js';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const WD = '일월화수목금토';
 
 const store = createStore();
-// Play 껍데기(apps/anbu_card_play)는 문서 시작 때 window.__ANBU_PLAY__를 심는다. 공유·알림은 폰 기능으로.
-const IN_PLAY = window.__ANBU_PLAY__ === true;
-const metrics = createMetrics({ store, key: CONFIG.POSTHOG_KEY, platform: IN_PLAY ? 'play' : CONFIG.PLATFORM, version: CONFIG.VERSION });
-const link = readLink(location.search);
+// 웹·Play·토스 차이는 platform.js 하나에(토스판은 그 파일만 바꿔 끼움).
+const metrics = createMetrics({ store, key: CONFIG.POSTHOG_KEY, platform: platform.name, version: CONFIG.VERSION, sink: platform.log });
+const SEARCH = platform.search();
+const link = readLink(SEARCH);
 
 const ui = {
   today: link.day || dayKey(),
@@ -38,7 +39,7 @@ async function loadJson(path) {
 }
 async function loadEntry(key) {
   if (ui.entries.has(key)) return ui.entries.get(key);
-  if (ui.cal?.years && !ui.cal.years.includes(Number(key.slice(0, 4)))) { ui.entries.set(key, null); return null; }
+  if ((ui.cal?.years && !ui.cal.years.includes(Number(key.slice(0, 4)))) || (ui.cal?.from && (key < ui.cal.from || key > ui.cal.to))) { ui.entries.set(key, null); return null; }
   const [y, m, d] = key.split('-');
   const e = await loadJson(`content/${y}/${m}-${d}.json`);
   ui.entries.set(key, e);
@@ -148,7 +149,7 @@ async function drawPreview() {
   if (!ui.selected) return;
   const { name, mode } = nameArgs();
   const st = store.get();
-  await drawCard($('preview'), { card: ui.selected, name, mode, polite: ui.polite, text: currentText(), size: st.size, foot: st.foot });
+  await drawCard($('preview'), { card: ui.selected, name, mode, polite: ui.polite, text: currentText(), size: st.size, foot: st.foot ? platform.footText : '' });
 }
 function renderEditor() {
   if (document.activeElement !== $('msg')) $('msg').value = currentText();
@@ -197,17 +198,18 @@ $('sendBtn').addEventListener('click', async () => {
     await drawPreview();
     const blob = await canvasToBlob($('preview'));
     const { name, mode } = nameArgs();
-    const url = shareLink(CONFIG.BASE, ui.selected.id, ui.polite);
+    const url = await platform.link(ui.selected.id, ui.polite);
     const text = `${withName(currentText(), name, mode, ui.polite)}\n${url}`;
-    const how = await sendCard({ blob, text, bridge: IN_PLAY ? nativeBridge() : null });
+    const how = await platform.send({ blob, text });
     if (how === 'cancelled') return;
     metrics.track('share_sent', { kind: ui.selected.kind });
+    store.set({ sentCount: (store.get().sentCount || 0) + 1 });
+    platform.afterSend(store.get().sentCount);
     const st = store.get();
     if (!st.sentFirst) {
       store.set({ sentFirst: true });
       metrics.track('first_result', { src: st.src || 'direct' });
-      // 알림은 첫 카드를 보낸 뒤에 묻는다(PRD 4장 6). Play만(웹은 알림 없음).
-      if (IN_PLAY) setTimeout(() => nativeBridge()?.call('afterFirstSend'), 1200);
+      platform.afterFirstSend();
     }
     advanceGuide(2);
     if (how === 'fallback') toast('그림을 저장했고 글과 링크를 복사했어요. 카톡에 붙여 넣어 보내세요.');
@@ -270,9 +272,9 @@ function openMenu() {
       <button type="button" class="tile" data-act="guide">${ICON.guide}사용법 다시 보기</button>
       <button type="button" class="tile" data-act="privacy">${ICON.doc}처리방침</button>
     </div>
-    ${sw('swFoot', st.foot, '카드에 웹 주소 넣기', '그림 아래 작게 "안부한장"과 주소')}
+    ${sw('swFoot', st.foot, platform.footLabel[0], platform.footLabel[1])}
     ${sw('swMetrics', st.metrics, '사용 횟수 보내기', '몇 번 열고 보냈는지만, 이름·글은 안 보내요')}
-    ${IN_PLAY ? '<div class="line"><div>매일 아침 알림<small>오늘의 카드가 왔다고 알려 드려요</small></div><button type="button" class="text-btn" data-act="reminder">설정</button></div>' : ''}
+    ${platform.reminderMenu ? '<div class="line"><div>매일 아침 알림<small>오늘의 카드가 왔다고 알려 드려요</small></div><button type="button" class="text-btn" data-act="reminder">설정</button></div>' : ''}
     <button type="button" class="secondary" data-act="close">닫기</button>`);
 }
 $('menuBtn').addEventListener('click', openMenu);
@@ -284,7 +286,7 @@ $('sheet').addEventListener('click', (e) => {
   if (act === 'people') return openPeople(false);
   if (act === 'guide') { store.set({ guide: 0 }); renderGuide(); closeSheet(); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
   if (act === 'privacy') { location.href = 'privacy.html'; return; }
-  if (act === 'reminder') { closeSheet(); nativeBridge()?.call('reminderSettings'); return; }
+  if (act === 'reminder') { closeSheet(); platform.openReminder(); return; }
   if (act === 'del') { store.removePerson(b.dataset.id); renderAll(); return openPeople(false); }
   if (b.id === 'swFoot') { store.set({ foot: !store.get().foot }); b.setAttribute('aria-checked', String(store.get().foot)); scheduleDraw(); return; }
   if (b.id === 'swMetrics') {
@@ -361,7 +363,7 @@ function countOpen() {
   if (!st.firstDay) { patch.firstDay = today; patch.src = srcFromS(link.s); }
   if (st.lastOpenDay !== today) {
     patch.lastOpenDay = today;
-    metrics.track('app_open', { src: patch.src || st.src || 'direct', notif: new URLSearchParams(location.search).get('n') === '1' });
+    metrics.track('app_open', { src: patch.src || st.src || 'direct', notif: new URLSearchParams(SEARCH).get('n') === '1' });
     if (!st.d7Sent && isReturnD7(st.firstDay, today)) { patch.d7Sent = true; metrics.track('return_d7', { src: st.src || 'direct' }); }
   }
   if (link.s) metrics.track('share_open', { s: link.s });
@@ -399,7 +401,7 @@ async function start() {
     }
     if (document.visibilityState === 'hidden') metrics.flush();
   });
-  if (!IN_PLAY && 'serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+  if (platform.serviceWorker && 'serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 }
 
 start();
