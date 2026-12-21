@@ -128,7 +128,7 @@ function render() {
 
 function renderDone() {
   show('done');
-  $('doneNo').textContent = `#${P.n} · ${fmtDate(today)}`;
+  $('doneNo').textContent = `#${P.n} · ${fmtDate(P.date)}`;
   $('doneChain').textContent = P.w.join(' → ');
   drawGrid($('doneGrid'), game.rows);
   const st = G.streak(S.history, today);
@@ -199,6 +199,9 @@ $('checkBtn').onclick = () => {
     say('');
     track('result');
     if (!S.firstResult) { S.firstResult = today; track('first_result', { src: S.src || 'direct' }); }
+    // 리뷰 부탁은 세 번째로 푼 날 한 번만(토스 성장 기준. 웹·Play는 아무것도 안 함)
+    const solved = Object.values(S.history).filter((h) => h.done).length + 1;
+    if (solved >= 3 && !S.reviewAsked) { S.reviewAsked = true; setTimeout(() => platform.askReview(), 1200); }
   }
   commit();
   if (r.result === 'solved') scrollTo(0, 0);
