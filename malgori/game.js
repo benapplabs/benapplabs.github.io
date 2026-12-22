@@ -34,8 +34,24 @@ export function msToNextKstMidnight(now = Date.now()) {
  */
 export function problemFor(data, date) {
   const diff = Math.max(0, daysBetween(data.start, date));
-  const p = data.days[diff % data.days.length];
-  return { ...p, n: diff + 1, date: addDays(data.start, diff) };
+  const i = diff % data.days.length;
+  const p = data.days[i];
+  return { ...p, w: p.w || unseal(p.e, i), n: diff + 1, date: addDays(data.start, diff) };
+}
+
+// 공개 문제 파일에서 답 사슬을 바로 읽지 못하게 가린다(12/22, 마케팅 창 지적).
+// 비밀은 아니다(앱이 풀어 쓴다). 파일을 열어 본 사람이 우연히 앞날 답을 보지 않게 하는 정도.
+const mask = (i, k) => (i * 7919 + k * 131 + 0x5a5a) & 0xffff;
+export function seal(w, i) {
+  const s = w.join('|');
+  let out = '';
+  for (let k = 0; k < s.length; k++) out += (s.charCodeAt(k) ^ mask(i, k)).toString(16).padStart(4, '0');
+  return out;
+}
+export function unseal(e, i) {
+  let s = '';
+  for (let k = 0; k * 4 < e.length; k++) s += String.fromCharCode(parseInt(e.slice(k * 4, k * 4 + 4), 16) ^ mask(i, k));
+  return s.split('|');
 }
 
 export const answers = (p) => p.w.slice(1, 5).map((w) => w[1]);

@@ -1,5 +1,5 @@
 // 오프라인에서도 마지막으로 받은 문제를 풀 수 있게. 화면 파일은 먼저 캐시, 문제는 네트워크 먼저.
-const V = 'malgori-1.0.0-mxxy8ylg';
+const V = 'malgori-1.0.0-mxxzm9ky';
 const SHELL = ['./', 'index.html', 'style.css', 'app.js', 'game.js', 'metrics.js', 'config.js', 'problems.json', 'manifest.webmanifest', 'icons/icon.svg'];
 
 self.addEventListener('install', (e) => {
