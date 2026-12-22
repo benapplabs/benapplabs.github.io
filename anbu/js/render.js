@@ -122,6 +122,28 @@ export async function drawCard(canvas, opts) {
 
 /** 보낼 그림. JPEG 0.9: PNG(108~225KB)의 4분의 1쯤(45~63KB)이라 받는 폰 용량을 덜 쓴다(기획 해외 비교 12/21, 200KB 안). */
 export const SEND_TYPE = 'image/jpeg';
-export function canvasToBlob(canvas) {
-  return new Promise((res) => canvas.toBlob(res, SEND_TYPE, 0.9));
+/**
+ * toBlob이 끝나지 않는 WebView가 있다(12/22 Note10 Play 껍데기 시험: 콜백이 오지 않아 보내기가 멈춤).
+ * [wait]ms 안에 안 오거나 null이면 toDataURL(바로 끝남)로 만든다.
+ */
+export function canvasToBlob(canvas, wait = 1500) {
+  return new Promise((res) => {
+    let done = false;
+    const finish = (b) => { if (!done) { done = true; res(b); } };
+    const viaDataUrl = () => {
+      try { finish(dataUrlToBlob(canvas.toDataURL(SEND_TYPE, 0.9))); } catch { finish(null); }
+    };
+    const timer = setTimeout(viaDataUrl, wait);
+    try {
+      canvas.toBlob((b) => { clearTimeout(timer); if (b) finish(b); else viaDataUrl(); }, SEND_TYPE, 0.9);
+    } catch { clearTimeout(timer); viaDataUrl(); }
+  });
+}
+export function dataUrlToBlob(url) {
+  const [head, b64] = url.split(',');
+  const type = /^data:([^;]+)/.exec(head)?.[1] || SEND_TYPE;
+  const bin = atob(b64);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return new Blob([bytes], { type });
 }
