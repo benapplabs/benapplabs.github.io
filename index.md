@@ -13,6 +13,7 @@
 - [주차비 얼마? 개인정보 처리방침](parking-fee/privacy/)
 - [롤링페이퍼 개인정보 처리방침](rolling-paper/privacy/)
 - [끊었다 개인정보 처리방침](quit-counter/privacy/)
+- [오늘부터 끊었다 (토스 미니앱) 개인정보 처리방침](today-quit/privacy/)
 - [구간콕 개인정보 처리방침](loop-player/privacy/)
 
 문의: ben.applabs@gmail.com
