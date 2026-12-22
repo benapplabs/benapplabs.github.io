@@ -29,7 +29,8 @@
       "namespace": "android_app",
       "package_name": "com.benapplabs.malgori",
       "sha256_cert_fingerprints": [
-        "C0:E7:FA:53:70:A7:F9:0D:82:D0:C6:99:34:9D:0F:7C:35:15:F5:79:7C:AA:DA:61:78:5E:81:6E:E2:9E:25:68"
+        "C0:E7:FA:53:70:A7:F9:0D:82:D0:C6:99:34:9D:0F:7C:35:15:F5:79:7C:AA:DA:61:78:5E:81:6E:E2:9E:25:68",
+        "95:39:0E:FF:6D:B8:57:9F:BF:FB:32:20:84:AD:37:E3:8E:0A:D3:A1:85:48:F8:A5:C2:9F:1C:6D:30:5E:A1:D1"
       ]
     }
   },
