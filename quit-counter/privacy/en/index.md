@@ -44,6 +44,7 @@ App records are included in Android backup and device-to-device transfer so your
 | Internet | Only to send the anonymous counts in section 2. |
 
 - The app does not use the "Alarms & reminders" permission. Reminders arrive around 9 a.m.
+- If you installed the app from Google Play, it asks the Play Store app on your phone whether a new version is available and, if so, shows an "Update" note on the first screen. Google Play handles this check and the download; the app sends nothing to us.
 
 ## 5. Third parties
 
@@ -63,6 +64,7 @@ The app is not intended for anyone under 18, because it lists smoking and alcoho
 
 Changes to this policy are announced on the store page or on this page. If we add ads or payments, we will change this policy first.
 
+- 2026-12-22: Added the app update check (Google Play) to section 4 (app version 0.1.2).
 - 2026-12-21: First English version (app version 0.1.1).
 
 ## 9. Contact
