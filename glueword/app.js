@@ -61,6 +61,7 @@ async function load() {
   try { S = JSON.parse(await platform.load(KEY)) || {}; } catch { S = {}; }
   S.history ||= {};
   S.seenS ||= [];
+  S.replay ||= {}; // 지난 회 다시 푼 것(#1700). 연속 기록(history)과 따로 둔다.
 }
 function save() {
   platform.save(KEY, JSON.stringify(S));
@@ -68,6 +69,7 @@ function save() {
 
 const today = (local && /^\d{4}-\d{2}-\d{2}$/.test(params.get('today') || '')) ? params.get('today') : G.utcDate();
 let data, P, game, Y;
+let day = today, replay = false; // 지금 푸는 날(지난 회 다시 풀기면 replay)
 
 // ── 들어온 길과 하루 첫 열림 ──
 function arrive() {
@@ -104,15 +106,23 @@ async function boot() {
     show('fail');
     return;
   }
-  P = G.problemFor(data, today);
-  Y = P.n > 1 ? G.problemFor(data, G.addDays(today, -1)) : null;
-  const saved = S.history[today];
+  openDay(today);
+  if (got) showGot(got);
+}
+// 오늘 또는 지난 7회 중 하루를 연다. 지난 회는 따로 저장하고 연속 기록에 넣지 않는다(#1700 수락 기준 1).
+function openDay(d) {
+  day = d;
+  replay = d !== today;
+  P = G.problemFor(data, day);
+  Y = !replay && P.n > 1 ? G.problemFor(data, G.addDays(today, -1)) : null;
+  const saved = (replay ? S.replay : S.history)[day];
   game = saved && saved.n === P.n && saved.game ? saved.game : G.newGame();
   // 1회 날짜 전에는 미리 보기로(날짜가 틀리게 보이지 않게)
-  $('today').textContent = today < data.start ? `Preview · starts ${fmtDate(data.start)}` : `#${P.n} · ${fmtDate(today)}`;
+  $('today').textContent = today < data.start ? `Preview · starts ${fmtDate(data.start)}` : `#${P.n} · ${fmtDate(day)}${replay ? ' · replay' : ''}`;
   document.title = `Glueword #${P.n} — a daily compound chain`;
+  $('replayBar').hidden = !replay;
+  say('');
   render();
-  if (got) showGot(got);
 }
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const fmtDate = (d) => `${MONTHS[+d.slice(5, 7) - 1]} ${+d.slice(8, 10)}`;
@@ -182,14 +192,15 @@ function render() {
 
 function renderDone() {
   show('done');
-  $('doneNo').textContent = `Glueword #${P.n} · ${fmtDate(today)}`;
+  $('doneNo').textContent = `Glueword #${P.n} · ${fmtDate(day)}`;
   drawGrid($('doneGrid'), game.rows);
   const st = G.streak(S.history, today);
-  $('doneStats').textContent = `Solved in ${G.triesText(G.tries(game))}${game.hint >= 0 ? ' · 1 hint' : ''} · ${st}-day streak`;
+  $('doneStats').textContent = `Solved in ${G.triesText(G.tries(game))}${game.hint >= 0 ? ' · 1 hint' : ''} · ${replay ? 'replay, not in your streak' : `${st}-day streak`}`;
   // 한국어 뜻은 끝 화면에만(수락 기준 7)
   const ko = LANG === 'ko' && Array.isArray(P.k);
   $('doneMade').innerHTML = G.compounds(P).map((c, i) => `<li><span class="pair">${esc(P.w[i])}<i>+</i>${esc(P.w[i + 1])}</span><b>${esc(c)}</b>${ko && P.k[i] ? `<small lang="ko">${esc(P.k[i])}</small>` : ''}</li>`).join('');
-  if (Y) { $('yday').hidden = false; $('ydayChain').textContent = Y.w.join(' → '); }
+  $('yday').hidden = !Y;
+  if (Y) $('ydayChain').textContent = Y.w.join(' → ');
   tick();
   guide();
 }
@@ -221,7 +232,11 @@ function say(t, bad = false) {
 }
 
 function commit() {
-  S.history[today] = { n: P.n, done: game.done, game };
+  if (replay) {
+    S.replay[day] = { n: P.n, done: game.done, game };
+    // 7회 밖으로 밀려난 날은 지운다(기기 저장을 작게)
+    for (const d of Object.keys(S.replay)) if (G.daysBetween(d, today) > G.REPLAY_DAYS) delete S.replay[d];
+  } else S.history[today] = { n: P.n, done: game.done, game };
   save();
   render();
 }
@@ -256,8 +271,11 @@ $('checkBtn').onclick = () => {
   if (r.result === 'wrong') say(T.wrong(r.at + 1), true);
   if (r.result === 'solved') {
     say('');
-    track('result');
-    if (!S.firstResult) { S.firstResult = today; track('first_result', { src: S.src || 'direct' }); }
+    if (replay) track('replay_result'); // 지난 회는 result·first_result에 넣지 않는다(#1700 수락 기준 3)
+    else {
+      track('result');
+      if (!S.firstResult) { S.firstResult = today; track('first_result', { src: S.src || 'direct' }); }
+    }
   }
   commit();
   if (r.result === 'solved') scrollTo(0, 0);
@@ -266,7 +284,7 @@ $('checkBtn').onclick = () => {
 // ── 보내기 ──
 $('shareBtn').onclick = async () => {
   const s = G.randomS(() => crypto.getRandomValues(new Uint32Array(1))[0] / 2 ** 32);
-  const text = G.shareText({ n: P.n, g: game, streak: G.streak(S.history, today), url: '' });
+  const text = G.shareText({ n: P.n, g: game, streak: G.streak(S.history, today), url: '', replay });
   track('share_sent');
   step(3, true);
   let url = '';
@@ -306,6 +324,7 @@ $('guideSkip').onclick = () => {
 function openSheet() {
   $('sheet').hidden = false;
   $('record').hidden = true;
+  $('past').hidden = true;
   $('mMetrics').checked = !isOff();
   const t = S.theme || 'auto';
   document.querySelectorAll('[data-theme-set]').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.themeSet === t)));
@@ -329,7 +348,28 @@ $('mRecord').onclick = () => {
     ? `<dl><div><dt>Solved</dt><dd>${days.length}</dd></div><div><dt>Streak</dt><dd>${G.streak(S.history, today)}</dd></div><div><dt>Best streak</dt><dd>${best}</dd></div><div><dt>Avg. checks</dt><dd>${avg}</dd></div></dl><p class="muted small" style="margin:12px 0 0">Your stats stay on this device.</p>`
     : '<p class="muted" style="margin:0">No solved chains yet. Start with today’s.</p>';
   $('record').hidden = false;
+  $('past').hidden = true;
 };
+// 지난 7회(#1700): 문제 파일에 다 들어 있어 오프라인에서도 열린다(수락 기준 4)
+$('mPast').onclick = () => {
+  const days = data ? G.pastDays(data, today) : [];
+  $('past').innerHTML = days.length
+    ? `<p class="muted small" style="margin:0 0 8px">Last ${G.REPLAY_DAYS} chains. Replays don't count toward your streak.</p><ul>${days.map(({ date, n }) => {
+      const st = S.history[date]?.done || S.replay[date]?.done ? 'Solved' : 'Play';
+      return `<li><button data-day="${date}" aria-label="Chain #${n}, ${fmtDate(date)}, ${st}"><b>#${n}</b><span>${fmtDate(date)}</span><em${st === 'Solved' ? ' class="ok"' : ''}>${st}</em></button></li>`;
+    }).join('')}</ul>`
+    : '<p class="muted" style="margin:0">No past chains yet. Today’s is the first.</p>';
+  $('past').hidden = false;
+  $('record').hidden = true;
+};
+$('past').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-day]');
+  if (!b || !G.isReplayable(data, today, b.dataset.day)) return;
+  closeSheet();
+  openDay(b.dataset.day);
+  scrollTo(0, 0);
+});
+$('replayBack').onclick = () => { openDay(today); scrollTo(0, 0); };
 $('mMetrics').onchange = (e) => { setOff(!e.target.checked); toast(e.target.checked ? T.countsOn : T.countsOff); };
 document.querySelectorAll('[data-theme-set]').forEach((b) => {
   b.onclick = () => {
@@ -349,6 +389,7 @@ if (LANG === 'ko') {
     gotBody: '위아래 두 낱말을 붙이면 한 낱말(합성어)이 되도록 빈칸 다섯을 채우는 하루 한 판 영어 퍼즐이에요. 색만 왔고 답은 보이지 않아요.',
     shareNote: '색 격자만 보내요. 낱말은 안 보여요',
     madeTitle: '오늘 이은 합성어와 뜻',
+    replayText: '지난 회 다시 풀기 · 연속 기록에는 안 들어가요',
   };
   document.querySelectorAll('[data-t]').forEach((el) => { if (KO[el.dataset.t]) { el.textContent = KO[el.dataset.t]; el.lang = 'ko'; } });
 }

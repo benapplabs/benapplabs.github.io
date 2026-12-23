@@ -35,7 +35,7 @@ export function setLang(l) { LANG = l === 'ko' ? 'ko' : 'en'; }
 const rid = () => (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2));
 
 /** 이름은 PRD 4장 여섯 개 + guide_done/guide_skip(ADR 0042)만 받는다. */
-export const NAMES = new Set(['open', 'first_result', 'result', 'share_sent', 'share_open', 'return_d7', 'guide_done', 'guide_skip']);
+export const NAMES = new Set(['open', 'first_result', 'result', 'share_sent', 'share_open', 'return_d7', 'guide_done', 'guide_skip', 'replay_result']);
 const PROPS = new Set(['src', 's']);
 
 export function track(name, props = {}) {

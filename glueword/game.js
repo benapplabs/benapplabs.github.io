@@ -178,10 +178,10 @@ export function gridRows(rows) {
 export const triesText = (t) => (t === 1 ? '1 try' : `${t} tries`);
 
 /** 보낼 글(영어 — 받는 사람이 누구든 읽게). 답 낱말은 들어가지 않는다. */
-export function shareText({ n, g, streak, url }) {
-  const head = `Glueword #${n} · solved in ${triesText(tries(g))}${g.hint >= 0 ? ' (1 hint)' : ''}`;
+export function shareText({ n, g, streak, url, replay = false }) {
+  const head = `Glueword #${n}${replay ? ' (replay)' : ''} · solved in ${triesText(tries(g))}${g.hint >= 0 ? ' (1 hint)' : ''}`;
   const lines = [head, ...gridRows(g.rows).map((r) => (r === '…' ? '…' : rowEmoji(r)))];
-  if (streak >= 3) lines.push(`🔥 ${streak}-day streak`);
+  if (!replay && streak >= 3) lines.push(`🔥 ${streak}-day streak`);
   if (url) lines.push(url);
   return lines.join('\n');
 }
@@ -234,6 +234,19 @@ export function streak(history, today) {
   while (history[d]?.done) { k++; d = addDays(d, -1); }
   return k;
 }
+
+/** 지난 회 다시 풀기(#1700): 어제부터 7회까지만, 1회 앞은 없음. 새것부터. */
+export const REPLAY_DAYS = 7;
+export function pastDays(data, today) {
+  const out = [];
+  for (let k = 1; k <= REPLAY_DAYS; k++) {
+    const date = addDays(today, -k);
+    if (date < data.start) break;
+    out.push({ date, n: daysBetween(data.start, date) + 1 });
+  }
+  return out;
+}
+export const isReplayable = (data, today, date) => pastDays(data, today).some((d) => d.date === date);
 
 /** 처음 연 날로부터 7~13일째 다시 열면 한 번. */
 export function shouldSendReturnD7(firstDate, today, alreadySent) {
