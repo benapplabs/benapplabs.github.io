@@ -1,6 +1,6 @@
 // 오늘의 카드 세 장 고르기(PRD 4장 1, 5장). 같은 날이면 누구에게나 같은 카드(받은 링크로 다시 그릴 수 있게).
 import { scenesFor, SCENES } from './scenes.js';
-import { AFTERNOON, EVENING, OCCASIONS, SEOLLAL, SEOLLAL_ORDER } from './texts.js';
+import { AFTERNOON, EVENING, OCCASIONS, SEOLLAL, SEOLLAL_ORDER, NEWYEAR } from './texts.js';
 
 export function hash(str) {
   let h = 2166136261;
@@ -90,6 +90,19 @@ export function seollalCard(i) {
   const [scene, pal, plain, polite] = SEOLLAL[i];
   return { id: `n.${i}`, kind: 'seollal', when: '설', day: '설', scene, pal, plain, polite };
 }
+
+/**
+ * 새해 칸: 신정 무렵(12/29~1/3)은 'newyear', 설 33일 전(토스 '새해 인사' 검색어 기간 1/5~ 포함)부터 연휴 뒤 사흘까지는 'seollal', 아니면 ''.
+ * 둘이 이어져 12/29부터 설 연휴 뒤까지 빈 날이 없다(12/23).
+ */
+export function newYearSection(key, cal) {
+  const [, m, d] = key.split('-').map(Number);
+  if ((m === 12 && d >= 29) || (m === 1 && d <= 3)) return 'newyear';
+  const s = cal?.seollal;
+  if (s && key >= addDays(s.holidays[0], -33) && key <= addDays(s.holidays.at(-1), 3)) return 'seollal';
+  return '';
+}
+export function newYearCards() { return NEWYEAR.map(seollalCard); }
 
 export function seollalCards(phase = 'day') {
   const order = SEOLLAL_ORDER[phase] || [];
