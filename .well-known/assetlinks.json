@@ -5,28 +5,6 @@
     ],
     "target": {
       "namespace": "android_app",
-      "package_name": "com.benapplabs.glueword",
-      "sha256_cert_fingerprints": [
-        "C0:E7:FA:53:70:A7:F9:0D:82:D0:C6:99:34:9D:0F:7C:35:15:F5:79:7C:AA:DA:61:78:5E:81:6E:E2:9E:25:68"
-      ]
-    }
-  },
-  {
-    "relation": [
-      "delegate_permission/common.handle_all_urls"
-    ],
-    "target": {
-      "namespace": "android_app",
-      "package_name": "com.benapplabs.glueword.dev",
-      "sha256_cert_fingerprints": []
-    }
-  },
-  {
-    "relation": [
-      "delegate_permission/common.handle_all_urls"
-    ],
-    "target": {
-      "namespace": "android_app",
       "package_name": "com.benapplabs.malgori",
       "sha256_cert_fingerprints": [
         "C0:E7:FA:53:70:A7:F9:0D:82:D0:C6:99:34:9D:0F:7C:35:15:F5:79:7C:AA:DA:61:78:5E:81:6E:E2:9E:25:68",
@@ -42,6 +20,30 @@
       "namespace": "android_app",
       "package_name": "com.benapplabs.malgori.dev",
       "sha256_cert_fingerprints": []
+    }
+  },
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.benapplabs.glueword",
+      "sha256_cert_fingerprints": [
+        "C0:E7:FA:53:70:A7:F9:0D:82:D0:C6:99:34:9D:0F:7C:35:15:F5:79:7C:AA:DA:61:78:5E:81:6E:E2:9E:25:68"
+      ]
+    }
+  },
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.benapplabs.glueword.dev",
+      "sha256_cert_fingerprints": [
+        "4C:15:89:21:4A:86:32:C5:5A:5F:D2:DF:DB:7A:DF:55:4B:D1:45:50:51:19:1A:2C:AE:BC:D7:FA:13:95:43:11"
+      ]
     }
   }
 ]
