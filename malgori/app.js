@@ -103,8 +103,10 @@ function render() {
     if (game.lock[b]) cls.push('lock');
     if (game.sel === b) cls.push('on');
     if (echo) cls.push('echo');
-    const label = f ? `${b + 1}번 빈칸, ${f}` : `${b + 1}번 빈칸, 초성 ${G.cho(a[b])}`;
-    return `<button class="${cls.join(' ')}" data-b="${b}" aria-label="${label}">${f || G.cho(a[b])}</button>`;
+    // 같은 빈칸이 다음 낱말 첫 글자로 한 번 더 그려진다(echo). 화면 읽기에는 한 번만 들리게 echo는 숨긴다.
+    if (echo) return `<button class="${cls.join(' ')}" data-b="${b}" aria-hidden="true" tabindex="-1">${f || G.cho(a[b])}</button>`;
+    const label = `${b + 1}번 빈칸, ${f ? f : `초성 ${G.cho(a[b])}`}${game.lock[b] ? ', 힌트로 채움' : ''}`;
+    return `<button class="${cls.join(' ')}" data-b="${b}" aria-label="${label}" aria-pressed="${game.sel === b}">${f || G.cho(a[b])}</button>`;
   };
   const cellAt = (k, echo) => (syl[k] ? `<span class="cell fix">${syl[k]}</span>` : blankCell(k - 2, echo));
   $('chain').innerHTML = P.w.map((_, i) => `<li><span class="no">${i + 1}</span>${cellAt(i, true)}${cellAt(i + 1, false)}</li>`).join('');
