@@ -156,8 +156,9 @@ function render() {
     const h = G.hintLetter(game, P, b);
     // 비었을 때는 글자 수만큼 점(힌트를 썼으면 첫 글자 + 점)
     const dots = h ? `<b>${esc(h)}</b>${'·'.repeat(a[b].length - 1)}` : '·'.repeat(a[b].length);
-    const label = f ? `Blank ${b + 1}, ${f}` : `Blank ${b + 1}, ${a[b].length} letters${h ? `, starts with ${h}` : ''}`;
-    return `<button class="${cls.join(' ')}" data-b="${b}" aria-label="${esc(label)}" ${game.ok[b] ? 'aria-disabled="true"' : ''}>${f ? esc(f) : `<span class="dots">${dots}</span>`}</button>`;
+    // 화면 읽기: 맞힌 칸은 "correct", 지금 고른 칸은 aria-pressed로 알림
+    const label = (f ? `Blank ${b + 1}, ${f}` : `Blank ${b + 1}, ${a[b].length} letters${h ? `, starts with ${h}` : ''}`) + (game.ok[b] ? ', correct' : '');
+    return `<button class="${cls.join(' ')}" data-b="${b}" aria-label="${esc(label)}" aria-pressed="${game.sel === b}" ${game.ok[b] ? 'aria-disabled="true"' : ''}>${f ? esc(f) : `<span class="dots">${dots}</span>`}</button>`;
   };
   const words = [fixed(P.w[0]), ...a.map((_, b) => blank(b)), fixed(P.w[6])];
   $('chain').innerHTML = words.map((w, i) => `<li>${i ? '<span class="glue" aria-hidden="true">+</span>' : ''}${w}</li>`).join('');

@@ -32,8 +32,22 @@ export function msToNextUtcMidnight(now = Date.now()) {
  */
 export function problemFor(data, date) {
   const diff = Math.max(0, daysBetween(data.start, date));
-  const p = data.days[diff % data.days.length];
-  return { ...p, n: diff + 1, date: addDays(data.start, diff) };
+  const i = diff % data.days.length;
+  const p = data.days[i];
+  return { ...p, ...(p.e ? unseal(p.e, i) : {}), n: diff + 1, date: addDays(data.start, diff) };
+}
+
+// 공개 문제 파일에서 답 사슬(w)·한국어 뜻(k)을 바로 읽지 못하게 가린다(12/23, 마케팅 창 지적, 말고리 #1458과 같은 방식).
+// 비밀은 아니다(앱이 그날 것을 풀어 쓴다). 파일을 열어 본 사람이 우연히 앞날 답을 보지 않게 하는 정도.
+// 글자를 그날 번호만큼 민다(압축이 잘 되게 — 느린 3G에서 받는 크기가 거의 그대로).
+const shift = (i) => 3 + (i % 11);
+export function seal(p, i) {
+  const n = shift(i);
+  return [...JSON.stringify({ w: p.w, k: p.k })].map((c) => String.fromCharCode(c.charCodeAt(0) + n)).reverse().join('');
+}
+export function unseal(e, i) {
+  const n = shift(i);
+  return JSON.parse([...e].reverse().map((c) => String.fromCharCode(c.charCodeAt(0) - n)).join(''));
 }
 
 export const answers = (p) => p.w.slice(1, 1 + BLANKS);
