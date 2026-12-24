@@ -209,7 +209,7 @@ $('sendBtn').addEventListener('click', async () => {
     if (!st.sentFirst) {
       store.set({ sentFirst: true });
       metrics.track('first_result', { src: st.src || 'direct' });
-      platform.afterFirstSend();
+      Promise.resolve(platform.afterFirstSend()).then((m) => m && toast(m), () => {}); // 토스판은 알림 안내 문장을 돌려준다
     }
     advanceGuide(2);
     if (how === 'fallback') toast('그림을 저장했고 글과 링크를 복사했어요. 카톡에 붙여 넣어 보내세요.');
@@ -286,7 +286,7 @@ $('sheet').addEventListener('click', (e) => {
   if (act === 'people') return openPeople(false);
   if (act === 'guide') { store.set({ guide: 0 }); renderGuide(); closeSheet(); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
   if (act === 'privacy') { location.href = 'privacy.html'; return; }
-  if (act === 'reminder') { closeSheet(); platform.openReminder(); return; }
+  if (act === 'reminder') { closeSheet(); Promise.resolve(platform.openReminder()).then((m) => m && toast(m), () => {}); return; }
   if (act === 'del') { store.removePerson(b.dataset.id); renderAll(); return openPeople(false); }
   if (b.id === 'swFoot') { store.set({ foot: !store.get().foot }); b.setAttribute('aria-checked', String(store.get().foot)); scheduleDraw(); return; }
   if (b.id === 'swMetrics') {

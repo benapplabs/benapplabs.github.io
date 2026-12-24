@@ -2,6 +2,7 @@
 // 토스판(apps-in-toss/AnbuCard)은 이 파일만 platform-toss.js로 바꿔 끼운다. 모양을 바꾸면 그쪽도 같이 바꾼다.
 // 모양: { name, serviceWorker, footText, footLabel, search(), link(cardId, polite), send({blob,text}),
 //         afterFirstSend(), reminderMenu, openReminder(), log(event, props)|null, afterSend(count) }
+//         afterFirstSend·openReminder가 문장(또는 그 Promise)을 돌려주면 main이 안내로 띄운다.
 import { CONFIG } from './config.js';
 import { FOOT_TEXT } from './render.js';
 import { shareLink, sendCard, nativeBridge } from './share.js';
