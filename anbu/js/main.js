@@ -1,6 +1,6 @@
 // 안부한장 웹 본체. 열기 → 카드 고르기 → (이름) → 보내기. 보내기까지 1~3번 누름(PRD 7장 1).
 import { CONFIG } from './config.js';
-import { todayCards, seollalCards, seollalPhase, newYearSection, newYearCards, occasionCards, cardFromId, dayKey, addDays } from './cards.js';
+import { todayCards, seollalCards, seollalPhase, newYearSection, newYearCards, paidTeaserOn, occasionCards, cardFromId, dayKey, addDays } from './cards.js';
 import { OCCASIONS } from './texts.js';
 import { callName, withName, defaultPolite } from './josa.js';
 import { drawCard, canvasToBlob } from './render.js';
@@ -115,7 +115,26 @@ function renderSeollal() {
   if (!sec) return;
   $('seollalTitle').textContent = sec === 'newyear' ? '새해 인사 카드' : '설 카드';
   putCards($('seollalCards'), sec === 'newyear' ? newYearCards() : seollalCards(seollalPhase(ui.today, ui.cal) || 'before'), { label: '' });
+  if (sec === 'seollal' && platform.paidTeaser && paidTeaserOn(ui.today)) {
+    $('seollalCards').insertAdjacentHTML('beforeend', `<button type="button" class="paid-tile" id="paidTile" aria-label="설 특별 카드 묶음, 준비 중"><span class="stack" aria-hidden="true"><i></i><i></i><i></i></span><svg class="lock" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><b>설 특별 카드 묶음</b><small>준비 중</small></button>`);
+  }
 }
+
+// 설 특별 카드 '준비 중'(#1816): 값·결제 없음. 누른 횟수만 기기마다 하루 한 번 센다.
+function oncePerDay(field, event) {
+  if (store.get()[field] === dayKey()) return;
+  store.set({ [field]: dayKey() });
+  metrics.track(event);
+}
+function openPaidTeaser() {
+  oncePerDay('paidTapDay', 'paid_tap');
+  openSheet(`<h3 id="sheetTitle">아직 준비 중이에요</h3>
+<p>손으로 그린 듯한 설 카드를 따로 묶어, 유료로 낼지 살펴보고 있어요. 지금 있는 설 카드 20장은 앞으로도 무료예요.</p>
+<p id="paidThanks" class="muted" hidden>고마워요! 참고할게요</p>
+<button type="button" class="primary" data-act="paidInterest">이런 카드가 있으면 좋겠어요</button>
+<button type="button" class="secondary" data-act="close">닫기</button>`);
+}
+document.addEventListener('click', (e) => { if (e.target.closest('#paidTile')) openPaidTeaser(); });
 
 function renderOcc() {
   $('occTabs').innerHTML = Object.entries(OCCASIONS).map(([k, o]) => `<button type="button" role="tab" data-k="${k}" aria-selected="${ui.occ === k}">${o.label}</button>`).join('');
@@ -283,6 +302,7 @@ $('sheet').addEventListener('click', (e) => {
   if (!b) return;
   const act = b.dataset.act;
   if (act === 'close') return closeSheet();
+  if (act === 'paidInterest') { oncePerDay('paidInterestDay', 'paid_interest'); $('paidThanks').hidden = false; b.disabled = true; setTimeout(closeSheet, 1200); return; }
   if (act === 'people') return openPeople(false);
   if (act === 'guide') { store.set({ guide: 0 }); renderGuide(); closeSheet(); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
   if (act === 'privacy') { location.href = 'privacy.html'; return; }

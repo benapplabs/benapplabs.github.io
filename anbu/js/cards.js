@@ -132,3 +132,7 @@ export function cardFromId(id, entryFor, cal) {
   }
   return null;
 }
+
+/** 설 특별 카드 '준비 중' 칸(#1816, 결제 없음): 1/18 판 ~ 설날(2/7)만. 2/8 판에서 내린다. */
+export const PAID_TEASER = { from: '2027-01-18', to: '2027-02-07' };
+export function paidTeaserOn(key) { return key >= PAID_TEASER.from && key <= PAID_TEASER.to; }

@@ -3,7 +3,7 @@
 import { addDays, dayKey } from './cards.js';
 import { randomId } from './store.js';
 
-export const EVENTS = ['app_open', 'first_result', 'share_sent', 'share_open', 'return_d7', 'guide_done', 'guide_skip'];
+export const EVENTS = ['app_open', 'first_result', 'share_sent', 'share_open', 'return_d7', 'guide_done', 'guide_skip', 'paid_tap', 'paid_interest'];
 const ALLOWED_PROPS = new Set(['src', 'notif', 'kind', 's']);
 
 /** 들어온 길: 공유 링크 무작위 8글자는 share, 광고·게시 링크(ad-…, post-…)는 앞머리, 없으면 direct(docs/growth/links.md). */

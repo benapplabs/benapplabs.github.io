@@ -15,6 +15,8 @@ const DEFAULTS = {
   sentFirst: false,
   d7Sent: false,
   lastOpenDay: '',
+  paidTapDay: '', // 설 특별 카드 칸을 누른 날(#1816, 하루 한 번만 셈)
+  paidInterestDay: '',
 };
 
 export function createStore(storage = globalThis.localStorage) {
