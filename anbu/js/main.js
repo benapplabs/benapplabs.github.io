@@ -1,6 +1,6 @@
 // 안부한장 웹 본체. 열기 → 카드 고르기 → (이름) → 보내기. 보내기까지 1~3번 누름(PRD 7장 1).
 import { CONFIG } from './config.js';
-import { todayCards, seollalCards, seollalPhase, newYearSection, newYearCards, paidTeaserOn, occasionCards, cardFromId, dayKey, addDays } from './cards.js';
+import { todayCards, seollalCards, seollalPhase, newYearSection, newYearCards, paidTeaserOn, maySection, mayCards, occasionCards, cardFromId, dayKey, addDays } from './cards.js';
 import { OCCASIONS } from './texts.js';
 import { callName, withName, defaultPolite } from './josa.js';
 import { drawCard, canvasToBlob } from './render.js';
@@ -111,7 +111,14 @@ async function renderToday() {
 function renderSeollal() {
   // 신정 무렵은 "새해 인사 카드", 설 33일 전부터 연휴 뒤 사흘까지는 "설 카드"(newYearSection)
   const sec = newYearSection(ui.today, ui.cal);
-  $('seollalSec').hidden = !sec;
+  // 5월: 어버이날·스승의 날 카드가 같은 칸을 쓴다(#1958)
+  const may = sec ? '' : maySection(ui.today);
+  $('seollalSec').hidden = !sec && !may;
+  if (may) {
+    $('seollalTitle').textContent = may === 'parents' ? '어버이날 카드' : '스승의 날 카드';
+    putCards($('seollalCards'), mayCards(may), { label: '' });
+    return;
+  }
   if (!sec) return;
   $('seollalTitle').textContent = sec === 'newyear' ? '새해 인사 카드' : '설 카드';
   putCards($('seollalCards'), sec === 'newyear' ? newYearCards() : seollalCards(seollalPhase(ui.today, ui.cal) || 'before'), { label: '' });

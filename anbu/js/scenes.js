@@ -13,6 +13,10 @@ const snow = (n, top, h, op = 0.85) =>
 const stars = (n, top, h) =>
   range(n).map((i) => `<circle cx="${(i * 89 + 23) % 400}" cy="${((i * 41) % h) + top}" r="${1 + (i % 2)}" fill="#fff" opacity="${0.5 + (i % 3) * 0.2}"/>`).join('');
 
+// 카네이션 한 송이(어버이날·스승의 날 장면)
+const carnationFlower = (x, y, s, c) =>
+  `<g transform="translate(${x} ${y}) scale(${s})"><path d="M0 0 L0 90" stroke="#3f7d4a" stroke-width="5"/><path d="M0 50 Q-30 35 -38 55 Q-20 62 0 58" fill="#4f9a5a"/><path d="M-30 -10 Q-34 -40 -12 -34 Q-8 -52 8 -40 Q26 -54 30 -30 Q42 -14 26 -4 Q14 8 0 2 Q-16 10 -30 -10Z" fill="${c}"/><path d="M-22 -8 Q0 -22 22 -8" stroke="#fff" stroke-opacity=".5" stroke-width="3" fill="none"/><path d="M-12 2 L12 2 L8 14 L-8 14Z" fill="#3f7d4a"/></g>`;
+
 export const SCENES = {
   // ---- 설 시안(기획 12/18)의 장면 여덟 ----
   sunrise: {
@@ -186,6 +190,37 @@ export const SCENES = {
     months: [3, 4, 5], tags: ['cheer', 'morning'],
     palettes: [['#f3f8ee', '#4f9a5a', '#1c3322'], ['#fdf6ec', '#3d9a5a', '#3a2a20'], ['#eef4fb', '#52b788', '#1d2433'], ['#f7f1ea', '#2f7d4a', '#2a2018'], ['#f6f1fb', '#40916c', '#2e1a36']],
     draw: (a, b) => `${bg(a)}<path d="M140 380 h120 l-14 80 h-92z" fill="#c97b5a"/><rect x="132" y="370" width="136" height="18" rx="4" fill="#b8694a"/><path d="M200 370 v-60" stroke="${b}" stroke-width="6"/><path d="M200 330 q-50 -10 -60 -50 q45 0 60 40" fill="${b}"/><path d="M200 314 q40 -16 56 -56 q-46 6 -56 46" fill="${b}"/><circle cx="300" cy="260" r="26" fill="#ffd27a" opacity=".85"/>`,
+  },
+  // 어버이날·스승의 날(기획 시안 #1958, 12/28). 날마다 고르는 장면에는 넣지 않는다(tags에 아침·오후·저녁 없음).
+  carnation: {
+    months: [4, 5], tags: ['thanks', 'may'],
+    palettes: [['#fbeef0',  '#d6334a',  '#3a1f24'],  ['#fff4f6',  '#f07a96',  '#3a1f24'],  ['#fdf6ea',  '#d6334a',  '#3a2a20'],  ['#eef1f6',  '#e05a7a',  '#1d2433'],  ['#f3eefb',  '#d6334a',  '#2e1a36']],
+    draw: (a, b) => `${bg(a)}${carnationFlower(200, 300, 1.6, b)}`,
+  },
+  bouquet: {
+    months: [4, 5], tags: ['thanks', 'may'],
+    palettes: [['#fdf6ea',  '#e05a7a',  '#3a2a20'],  ['#f3eefb',  '#d6334a',  '#2e1a36'],  ['#fdf6ea',  '#d6334a',  '#3a2a20'],  ['#fff4f6',  '#e8a0b0',  '#3a1f24'],  ['#eef1f6',  '#e05a7a',  '#1d2433']],
+    draw: (a, b) => `${bg(a)}${carnationFlower(160, 300, 1.1, b)}${carnationFlower(240, 295, 1.1, b)}${carnationFlower(200, 275, 1.2, '#f3a6b8')}<path d="M140 380 L260 380 L225 470 L175 470Z" fill="#fff" opacity=".9"/><path d="M175 410 Q200 425 225 410" stroke="${b}" stroke-width="6" fill="none"/>`,
+  },
+  envelope: {
+    months: [4, 5], tags: ['thanks', 'may'],
+    palettes: [['#eaf2fb',  '#d6334a',  '#1d2433'],  ['#fdf3e7',  '#e05a7a',  '#3a2a20'],  ['#eef1f6',  '#d6334a',  '#1d2433'],  ['#f3eefb',  '#d6334a',  '#2e1a36'],  ['#fdf6ea',  '#d6334a',  '#3a2a20']],
+    draw: (a, b) => `${bg(a)}<g transform="translate(200 350) rotate(-6)"><rect x="-120" y="-70" width="240" height="150" rx="6" fill="#fff" stroke="#d8cdbd"/><path d="M-120 -70 L0 20 L120 -70" fill="none" stroke="#d8cdbd" stroke-width="3"/><circle cx="0" cy="20" r="20" fill="${b}"/>${carnationFlower(0, 8, 0.28, '#fff')}</g>`,
+  },
+  chalkboard: {
+    months: [4, 5], tags: ['thanks', 'may'],
+    palettes: [['#f3f6ee',  '#d6334a',  '#1c3322'],  ['#eaf2fb',  '#f07a96',  '#1d2433'],  ['#f2efe8',  '#d6334a',  '#2a2018'],  ['#fdf6ea',  '#d6334a',  '#3a2a20'],  ['#eef1f6',  '#e05a7a',  '#1d2433']],
+    draw: (a, b) => `${bg(a)}<rect x="60" y="270" width="280" height="170" rx="6" fill="#2f4a3a" stroke="#8a6a44" stroke-width="10"/><path d="M90 320 Q140 300 180 322 M90 360 Q150 345 230 362" stroke="#fff" stroke-opacity=".7" stroke-width="3" fill="none"/><rect x="250" y="425" width="40" height="8" fill="#fff"/>${carnationFlower(300, 345, 0.55, b)}`,
+  },
+  warmTea: {
+    months: [4, 5], tags: ['thanks', 'may'],
+    palettes: [['#f4ede2',  '#d6334a',  '#2a2018'],  ['#e9f1f6',  '#d6334a',  '#1d2433'],  ['#f4ede2',  '#e05a7a',  '#2a2018'],  ['#fdf6ea',  '#d6334a',  '#3a2a20'],  ['#eef1f6',  '#e05a7a',  '#1d2433']],
+    draw: (a, b) => `${bg(a)}<ellipse cx="200" cy="440" rx="120" ry="16" fill="#000" opacity=".08"/><path d="M130 340 L270 340 L255 430 Q200 445 145 430Z" fill="#fff" stroke="#d8cdbd" stroke-width="3"/><path d="M270 360 Q310 365 300 395 Q290 415 262 410" stroke="#d8cdbd" stroke-width="8" fill="none"/><path d="M180 320 Q170 295 185 275 M215 320 Q205 290 222 268" stroke="${b}" stroke-width="4" fill="none" stroke-linecap="round" opacity=".7"/>`,
+  },
+  flowerPot: {
+    months: [4, 5], tags: ['thanks', 'may'],
+    palettes: [['#eef6ee',  '#d6334a',  '#1c3322'],  ['#f2efe8',  '#e8a0b0',  '#3a2a20'],  ['#eef6ee',  '#e05a7a',  '#1c3322'],  ['#fdf6ea',  '#d6334a',  '#3a2a20'],  ['#eef1f6',  '#e05a7a',  '#1d2433']],
+    draw: (a, b) => `${bg(a)}<path d="M150 400 L250 400 L238 470 L162 470Z" fill="#c9774a"/><rect x="142" y="388" width="116" height="18" rx="4" fill="#b5653c"/>${carnationFlower(180, 300, 0.9, b)}${carnationFlower(222, 290, 0.95, '#f3a6b8')}`,
   },
 };
 

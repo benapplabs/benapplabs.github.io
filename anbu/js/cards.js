@@ -1,6 +1,6 @@
 // 오늘의 카드 세 장 고르기(PRD 4장 1, 5장). 같은 날이면 누구에게나 같은 카드(받은 링크로 다시 그릴 수 있게).
 import { scenesFor, SCENES } from './scenes.js';
-import { AFTERNOON, EVENING, OCCASIONS, SEOLLAL, SEOLLAL_ORDER, NEWYEAR } from './texts.js';
+import { AFTERNOON, EVENING, OCCASIONS, SEOLLAL, SEOLLAL_ORDER, NEWYEAR, MAY } from './texts.js';
 
 export function hash(str) {
   let h = 2166136261;
@@ -125,6 +125,10 @@ export function cardFromId(id, entryFor, cal) {
     const i = Number(parts[1]);
     return Number.isInteger(i) && SEOLLAL[i] ? seollalCard(i) : null;
   }
+  if (parts[0] === 'm') {
+    const i = Number(parts[1]);
+    return Number.isInteger(i) && MAY[i] ? mayCard(i) : null;
+  }
   if (parts[0] === 'o') return occasionCards(parts[1])[Number(parts[2])] || null;
   if (parts[0] === 'd' && /^\d{4}-\d{2}-\d{2}$/.test(parts[1] || '') && addDays(parts[1], 0) === parts[1]) {
     const k = Number(parts[2]);
@@ -134,5 +138,21 @@ export function cardFromId(id, entryFor, cal) {
 }
 
 /** 설 특별 카드 '준비 중' 칸(#1816, 결제 없음): 1/18 판 ~ 설날(2/7)만. 2/8 판에서 내린다. */
+/** 어버이날·스승의 날 칸(#1958): 4/24~5/8 'parents', 5/9~5/15 'teacher', 아니면 ''. 그 날 카드 10장이 먼저. */
+export function maySection(key) {
+  const md = key.slice(5);
+  if (md >= '04-24' && md <= '05-08') return 'parents';
+  if (md >= '05-09' && md <= '05-15') return 'teacher';
+  return '';
+}
+export function mayCard(i) {
+  const [scene, pal, plain, polite] = MAY[i];
+  return { id: `m.${i}`, kind: 'may', when: i < 10 ? '어버이날' : '스승의 날', day: '', scene, pal, plain, polite };
+}
+export function mayCards(sec = 'parents') {
+  const first = sec === 'teacher' ? 10 : 0;
+  return [...MAY.keys()].map((k) => (k + first) % MAY.length).map(mayCard);
+}
+
 export const PAID_TEASER = { from: '2027-01-18', to: '2027-02-07' };
 export function paidTeaserOn(key) { return key >= PAID_TEASER.from && key <= PAID_TEASER.to; }
