@@ -199,6 +199,9 @@ function renderDone() {
   // 한국어 뜻은 끝 화면에만(수락 기준 7)
   const ko = LANG === 'ko' && Array.isArray(P.k);
   $('doneMade').innerHTML = G.compounds(P).map((c, i) => `<li><span class="pair">${esc(P.w[i])}<i>+</i>${esc(P.w[i + 1])}</span><b>${esc(c)}</b>${ko && P.k[i] ? `<small lang="ko">${esc(P.k[i])}</small>` : ''}</li>`).join('');
+  // 지난 회 다시 풀기에서는 "오늘"이 아니다(12/30 Threads 캡처에서 발견)
+  const mt = document.querySelector('[data-t="madeTitle"]');
+  if (mt) mt.textContent = LANG === 'ko' ? (replay ? '이 회에 이은 합성어와 뜻' : '오늘 이은 합성어와 뜻') : (replay ? 'Compounds in this chain' : "Today's compounds");
   $('yday').hidden = !Y;
   if (Y) $('ydayChain').textContent = Y.w.join(' → ');
   tick();
