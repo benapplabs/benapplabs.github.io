@@ -238,7 +238,7 @@ $('sendBtn').addEventListener('click', async () => {
       Promise.resolve(platform.afterFirstSend()).then((m) => m && toast(m), () => {}); // 토스판은 알림 안내 문장을 돌려준다
     }
     advanceGuide(2);
-    if (how === 'fallback') toast('그림을 저장했고 글과 링크를 복사했어요. 카톡에 붙여 넣어 보내세요.');
+    if (how === 'fallback') toast('글과 링크를 복사했어요. 카톡에 붙여 넣고, 그림을 저장했다면 함께 보내세요.'); // 저장 창에서 '아니요'를 눌러도 뜨므로 저장했다고 단정하지 않는다(폰 테스트 12/30)
   } catch {
     toast('카드를 만들지 못했어요. 다시 눌러 주세요.');
   } finally {
