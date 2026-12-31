@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2027 신년운세 개인정보 처리방침</title>
+<link rel="stylesheet" href="../style.css">
+<style>
+article{background:var(--card);border-radius:24px;padding:22px 18px}
+article h2{font-size:18px;margin:26px 0 8px}
+article p,article li{margin:0 0 8px}
+article ul{padding-left:1.2em}
+#off{width:100%;background:var(--tint);margin-top:4px}
+</style>
+</head>
+<body>
+<header><div><a href="../">2027 신년운세</a></div></header>
+<main>
+<article>
+<h1 class="ph">개인정보 처리방침</h1>
+<p class="fine">시행일: <span id="eff">2026-12-31</span> · 운영자: Ben App Studio (이상현) · 문의: ben.applabs@gmail.com</p>
+<p>2027 신년운세(이하 "서비스")는 태어난 해를 고르면 띠별 운세를 보여 주는 웹 페이지입니다. 회원 가입과 로그인이 없고 이름·생일·성별을 묻지 않습니다. 광고는 없습니다.</p>
+
+<h2>1. 이 기기에만 두는 것</h2>
+<ul>
+<li>고른 해와 "설 전에 태어났어요" 표시, 고른 날: 다음에 열 때 그날의 띠 운세를 바로 보여 줍니다.</li>
+<li>처음 연 날, 마지막으로 연 날, 처음 들어온 길, 최근에 받은 링크의 무작위 글자: 3항의 횟수를 두 번 세지 않으려고 둡니다.</li>
+</ul>
+<p>브라우저의 저장 공간(localStorage)에 두며, 브라우저의 사이트 데이터를 지우면 없어집니다. 고른 해와 띠는 밖으로 보내지 않습니다. 쿠키는 쓰지 않습니다.</p>
+
+<h2>2. 보내기</h2>
+<p>"친구에게 보내기"를 누르면 휴대폰의 공유 창이 열리거나 글이 복사됩니다. 보내는 글에는 정해진 한 줄과 링크만 있고, 링크에는 보낼 때마다 새로 만드는 무작위 8글자만 붙습니다. 고른 해와 띠는 들어가지 않습니다.</p>
+
+<h2>3. 익명 사용 횟수</h2>
+<p>아래 일이 몇 번 있었는지만 셉니다.</p>
+<ul>
+<li>열림: 하루 처음 열 때. 들어온 길(바로·검색·받은 링크·우리 글·광고 중 하나)을 함께 보냅니다. 어느 주소에서 왔는지, 무엇을 검색했는지는 보내지 않습니다.</li>
+<li>첫 결과: 이 기기에서 올해 운세를 처음 볼 때 한 번. 처음 들어온 길을 함께 보냅니다.</li>
+<li>보내기: 보내기나 링크 복사를 누를 때.</li>
+<li>받은 링크 열림: 링크의 무작위 8글자를 함께 보냅니다.</li>
+<li>7일 뒤 다시 열림: 처음 연 날로부터 7~13일째에 열 때 한 번. 처음 들어온 길을 함께 보냅니다.</li>
+</ul>
+<p>모든 횟수에는 서비스 이름, 판 번호, 시각만 더해집니다. 사용자 번호를 만들지 않아 같은 사람의 횟수끼리 이어 볼 수 없습니다. 모은 횟수는 PostHog(처리 위탁, 유럽 연합 서버)에 보관되며 1개월 뒤 지워집니다. IP 주소는 저장하지 않도록 설정해 두었습니다.</p>
+<button class="sub" id="off" hidden></button>
+<p class="fine" id="offMsg" role="status"></p>
+
+<h2>4. 호스팅과 제3자 제공</h2>
+<p>이 페이지는 GitHub Pages에서 제공됩니다. 일반 웹 페이지처럼 호스팅 업체가 접속 기록을 남길 수 있으며 운영자는 이 기록을 받지 않습니다. 운영자는 정보를 다른 곳에 제공하거나 팔지 않습니다.</p>
+
+<h2>5. 아동</h2>
+<p>누구나 볼 수 있으며, 만 14세 미만 아동의 정보를 따로 모으지 않습니다.</p>
+
+<h2>6. 변경과 문의</h2>
+<p>이 방침이 바뀌면 이 페이지에 알립니다. 광고를 넣거나 보내는 정보가 늘어나면 그 전에 이 방침을 먼저 바꿉니다. 문의: ben.applabs@gmail.com</p>
+</article>
+</main>
+<footer></footer>
+<script type="module">
+import { isOff, setOff } from '../metrics.js';
+const b = document.getElementById('off');
+const show = () => { b.textContent = isOff() ? '사용 횟수 보내기 켜기' : '사용 횟수 보내기 끄기'; };
+b.hidden = false;
+show();
+b.onclick = () => { setOff(!isOff()); show(); document.getElementById('offMsg').textContent = isOff() ? '껐어요. 이제 보내지 않아요.' : '켰어요.'; };
+</script>
+</body>
+</html>

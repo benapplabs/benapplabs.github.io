@@ -1,0 +1,88 @@
+/* 신년운세: 붉은 양의 해라 붉은 카드와 제목 글꼴(고운바탕)을 이 시험작에만 쓴다. 나머지는 docs/DESIGN.md 규칙. */
+@font-face{font-family:GB;font-weight:700;font-display:swap;src:url(fonts/title.woff2) format("woff2")}
+:root{color-scheme:light;--bg:#f6efe9;--ink:#22150f;--soft:#65534b;--card:#fff;--field:#fff;--line:#e0cfc4;--red:#b3261e;--accent:#b3261e;--tint:#fbe6e0}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#1a1110;--ink:#f4e9e2;--soft:#c9b6ad;--card:#2a1b18;--field:#2a1b18;--line:#54392f;--red:#b3261e;--accent:#ff9a8a;--tint:#43231d}}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Pretendard,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+a{color:inherit}
+p,h1,h2,li,dd{text-wrap:pretty}
+.recv,.line,.tmr>p{text-wrap:balance}
+h1,h2,p,dl,dd,ul{margin:0;padding:0}
+header{background:var(--red);color:#fff;padding:0 16px}
+header>div,main,footer{max-width:480px;margin:0 auto}
+header>div{display:flex;justify-content:space-between;align-items:center;min-height:52px;gap:12px}
+header a{color:#fff;text-decoration:none;font:700 19px/1.2 GB,serif;min-height:48px;display:inline-flex;align-items:center}
+header span{font-size:14px}
+main{padding:20px 16px 8px}
+#app{display:flex;flex-direction:column;gap:14px;min-height:460px}
+h1:focus{outline:none}
+.q,.ph{font:700 28px/1.3 GB,serif;letter-spacing:-.01em}
+button,.sub{font:inherit;cursor:pointer;border:0;border-radius:999px;color:var(--ink);background:var(--field);min-height:48px;padding:8px 14px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+/* 폰 글자를 크게 해도 단추 글이 갈라지지 않게: 한 줄 넷이 기본, 넘치면 줄을 바꾼다 */
+.dec,.zs{display:flex;flex-wrap:wrap;gap:8px}
+.dec button,.zs li{flex:1 0 auto;min-width:calc(25% - 6px);white-space:nowrap}
+.dec button{padding:8px 6px;font-size:15px}
+.dec [aria-pressed=true]{background:var(--tint);color:var(--accent);font-weight:700}
+.years{display:flex;gap:8px;overflow-x:auto;margin:0 -16px;padding:4px 16px 8px;position:relative;scrollbar-width:none}
+.years::-webkit-scrollbar{display:none}
+.years button{flex:none;min-width:76px;white-space:nowrap;min-height:72px;border-radius:16px;font-weight:700;font-size:19px;line-height:1.25;padding:8px 6px}
+.years small{display:block;font-weight:400;font-size:14px;color:var(--soft);margin-top:2px}
+.years [aria-pressed=true]{background:var(--red);color:#fff}
+.years [aria-pressed=true] small{color:#fff}
+.bf{display:flex;align-items:center;gap:12px;text-align:left;background:none;padding:4px 0;border-radius:12px}
+.bf i{flex:none;width:26px;height:26px;border-radius:8px;border:2px solid var(--soft);display:grid;place-items:center}
+.bf[aria-pressed=true] i{background:var(--red);border-color:var(--red)}
+.bf[aria-pressed=true] i::after{content:"";width:12px;height:6px;border:solid #fff;border-width:0 0 3px 3px;transform:translateY(-2px) rotate(-45deg)}
+.bf small{display:block;font-size:14px;color:var(--soft)}
+.me{font-size:17px;min-height:1.6em;color:var(--soft)}
+.me b{color:var(--accent);font-size:20px}
+.go{background:var(--red);color:#fff;font-weight:700;font-size:18px;min-height:56px;padding:8px 20px}
+.go:disabled{background:var(--line);color:var(--soft);cursor:default}
+.recv{background:var(--tint);border-radius:16px;padding:12px 16px}
+.fcard{border-radius:24px;background:var(--red);color:#fff;padding:22px 20px 20px;position:relative;overflow:hidden}
+.fcard .tag{font-size:14px}
+.ft{font:700 20px/1.3 GB,serif;margin:2px 0 14px}
+.fcard .line{font:700 27px/1.4 GB,serif;letter-spacing:-.01em;margin:0 0 20px}
+.fcard.day .line{font:700 24px/1.45 Pretendard,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;padding-bottom:104px;margin:0}
+.kv{display:grid;gap:8px;padding-right:128px;min-height:104px;align-content:end}
+.kv div{display:grid;gap:0}
+.kv dt{font-size:14px;color:#ffd9d2}
+.kv dd{font-weight:600;line-height:1.4}
+.sheep{position:absolute;right:6px;bottom:4px;width:132px}
+.fine{font-size:14px;color:var(--soft)}
+.row{display:flex;gap:8px}
+.row .go{flex:1}
+.sub{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;font-size:15px;min-height:52px;padding:8px 16px;text-align:center}
+.row .sub:only-child,.row .sub+.sub,.row .sub:first-child{flex:1}
+.msg{font-size:15px;color:var(--accent)}
+.msg:empty{display:none}
+.tmr{background:var(--card);border-radius:24px;padding:16px 20px 18px;display:grid;gap:6px}
+.tmr h2{font-size:15px;color:var(--accent)}
+.tmr>p:not(.fine){font-size:18px;font-weight:600;line-height:1.5}
+.tmr .sub{background:var(--tint);margin-top:6px}
+.txt{background:none;color:var(--soft);text-decoration:underline;text-underline-offset:4px;align-self:center}
+.more{margin-top:36px}
+.more h2{font:700 20px/1.3 GB,serif;margin-bottom:10px}
+.zs{list-style:none}
+.zs a{display:grid;place-items:center;min-height:48px;background:var(--card);border-radius:14px;text-decoration:none;font-size:15px;padding:0 6px}
+details{margin-top:14px}
+summary{min-height:48px;display:flex;align-items:center;cursor:pointer;text-decoration:underline;text-underline-offset:4px;color:var(--soft)}
+.ds{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;list-style:none}
+.ds a{display:flex;align-items:center;min-height:48px;font-size:15px}
+footer{padding:28px 16px 40px;font-size:14px;color:var(--soft)}
+footer a{display:inline-flex;align-items:center;min-height:48px}
+/* 날짜별·띠별 쪽 */
+.sec{display:grid;gap:16px}
+.day12{list-style:none;background:var(--card);border-radius:24px;padding:6px 18px}
+.day12 li{padding:13px 0;border-bottom:1px solid var(--line)}
+.day12 li:last-child{border:0}
+.day12 b{color:var(--accent);margin-right:8px}
+.day12 .mine{margin:0 -18px;padding:13px 18px;background:var(--tint)}
+.day12 .mine b::after{content:" · 내 띠";font-weight:400;font-size:14px}
+a.go{display:flex;align-items:center;justify-content:center;border-radius:999px;text-decoration:none}
+.nav{display:flex;justify-content:space-between;gap:8px}
+.born{list-style:none;background:var(--card);border-radius:24px;padding:14px 18px}
+.born li{padding:5px 0;font-variant-numeric:tabular-nums}
+@media(prefers-reduced-motion:no-preference){.fcard{animation:up .3s ease-out}@keyframes up{from{transform:translateY(10px);opacity:0}}}
